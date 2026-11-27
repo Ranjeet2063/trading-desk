@@ -244,15 +244,19 @@ def run_paper_tick(
         else:
             action_taken = f"REJECTED: {status}"
 
-    # Recalculate Mark-to-Market Equity
-    unrealized_pnl = 0.0
+    # Recalculate Mark-to-Market Equity (symbol-isolated)
+    total_positions_value = 0.0
     for s, p in account.state["positions"].items():
+        if s == symbol:
+            p["current_price"] = curr_price
+        mark = p.get("current_price", p["entry"])
         if p["side"] == "buy":
-            unrealized_pnl += (curr_price - p["entry"]) * p["qty"]
+            total_positions_value += mark * p["qty"]
         else:
-            unrealized_pnl += (p["entry"] - curr_price) * p["qty"]
+            unrealized = (p["entry"] - mark) * p["qty"]
+            total_positions_value += (p["entry"] * p["qty"]) + unrealized
 
-    account.state["equity"] = round(account.state["cash"] + unrealized_pnl, 2)
+    account.state["equity"] = round(account.state["cash"] + total_positions_value, 2)
     account._save()
 
     summary = account.get_summary()
