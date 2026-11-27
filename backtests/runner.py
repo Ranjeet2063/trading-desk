@@ -132,11 +132,13 @@ if __name__ == "__main__":
     print(f"[*] Loaded {len(raw_df)} bars from {args.data}")
 
     # Dynamic strategy loading
-    if args.strategy == "funding_reversion":
-        from strategies.funding_reversion.strategy import generate_signals
+    import importlib
+    try:
+        mod = importlib.import_module(f"strategies.{args.strategy}.strategy")
+        generate_signals = getattr(mod, "generate_signals")
         df_with_signals = generate_signals(raw_df)
-    else:
-        print(f"[ERROR] Strategy {args.strategy} not found.")
+    except Exception as e:
+        print(f"[ERROR] Failed to load strategy '{args.strategy}': {e}")
         sys.exit(1)
 
     m_is, m_oos, _ = run_backtest(df_with_signals)
