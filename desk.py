@@ -63,6 +63,9 @@ def main():
     # Paper HUD Status Command
     subparsers.add_parser("paper-status", help="Display real-time paper trading portfolio HUD")
 
+    # Bybit Status Command
+    subparsers.add_parser("bybit-status", help="Check Bybit account connectivity & balance")
+
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -91,6 +94,20 @@ def main():
     elif args.command == "paper-status":
         from execution.paper_trader import display_paper_hud
         display_paper_hud()
+    elif args.command == "bybit-status":
+        from execution.bybit_executor import check_bybit_account_health
+        res = check_bybit_account_health()
+        print("\n" + "=" * 55)
+        print("          BYBIT ACCOUNT TELEMETRY")
+        print("=" * 55)
+        print(f"Status:      {res.get('status')}")
+        if res.get('status') == 'CONNECTED':
+            print(f"Mode:        {res.get('mode')}")
+            print(f"Total USDT:  ${res.get('total_usdt'):,.2f}")
+            print(f"Free USDT:   ${res.get('free_usdt'):,.2f}")
+        else:
+            print(f"Message:     {res.get('message')}")
+        print("=" * 55 + "\n")
     else:
         parser.print_help()
 
