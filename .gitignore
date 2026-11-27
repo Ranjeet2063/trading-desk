@@ -1,0 +1,39 @@
+# Security & Credentials
+config.env
+.env
+.env*
+*.key
+*.secret
+*.token
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Large Datasets (Fetch via data/fetch.py)
+data/*.csv
+!data/.gitkeep
+
+# Live Telemetry & Ephemeral Logs
+reports/*.log
+reports/*.json
+!reports/.gitkeep
+
+# OS / Editor Specifics
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
