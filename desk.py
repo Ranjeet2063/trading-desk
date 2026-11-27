@@ -54,6 +54,15 @@ def main():
     # Audit Command
     subparsers.add_parser("audit", help="Run full system invariant unit test suite")
 
+    # Paper Trading Run Command
+    p_paper_run = subparsers.add_parser("paper-run", help="Execute live forward paper tick")
+    p_paper_run.add_argument("--symbol", type=str, default="BTC/USDT")
+    p_paper_run.add_argument("--timeframe", type=str, default="4h")
+    p_paper_run.add_argument("--exchange", type=str, default="binance")
+
+    # Paper HUD Status Command
+    subparsers.add_parser("paper-status", help="Display real-time paper trading portfolio HUD")
+
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -75,6 +84,13 @@ def main():
     elif args.command == "audit":
         ok = run_tests()
         sys.exit(0 if ok else 1)
+    elif args.command == "paper-run":
+        from execution.paper_trader import run_paper_tick, display_paper_hud
+        run_paper_tick(args.symbol, args.timeframe, args.exchange)
+        display_paper_hud()
+    elif args.command == "paper-status":
+        from execution.paper_trader import display_paper_hud
+        display_paper_hud()
     else:
         parser.print_help()
 
